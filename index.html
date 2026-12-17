@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EditMyPic Studio</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;text-align:center;background:#ffeef5;margin:0;padding:12px}
+.box{background:white;padding:16px;border-radius:20px;max-width:560px;margin:auto}
+canvas{max-width:100%;border-radius:15px;margin-top:12px;background:#eee;display:none}
+label{display:block;text-align:left;margin-top:12px;font-size:13px;font-weight:bold}
+input[type=range]{width:100%}
+button{background:#ff3b7a;color:white;border:none;padding:10px 14px;border-radius:10px;margin:4px 2px;font-size:14px}
+button.grey{background:#333}
+button.green{background:#22c55e;padding:13px 20px;font-size:16px;font-weight:bold;width:100%}
+button.blue{background:#3b82f6}
+.section{background:#fff7fa;padding:10px;border-radius:15px;margin-top:14px;text-align:left}
+.section h3{margin:5px 0;color:#ff3b7a;font-size:16px}
+select{width:100%;padding:10px;border-radius:10px}
+.bg{width:45px;height:45px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 5px #aaa;margin:4px;display:inline-block}
+.sticker{font-size:26px;background:#fff1f5;border:2px solid #ffd0e0;padding:7px 10px;border-radius:12px;margin:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>✨ EditMyPic Studio ✨</h1>
+<p style="color:#666;font-size:13px">Photo Upload - Edit - HD Download FREE</p>
+<input type="file" id="upload" accept="image/*"><br>
+<canvas id="canvas"></canvas>
+<div id="controls" style="display:none">
+<div class="section"><h3>1. Light & Colour</h3>
+<label>Brightness</label><input type="range" id="bright" min="40" max="200" value="100">
+<label>Contrast</label><input type="range" id="contrast" min="40" max="200" value="100">
+<label>Colour</label><input type="range" id="saturate" min="0" max="250" value="100">
+<label>Warm</label><input type="range" id="warm" min="0" max="100" value="0">
+<label>Blur</label><input type="range" id="blur" min="0" max="10" value="0">
+</div>
+<div class="section"><h3>2. Filters</h3>
+<button onclick="setFilter('none')">Original</button>
+<button onclick="setFilter('bw')">Black & White</button>
+<button onclick="setFilter('vintage')">Vintage</button>
+<button onclick="setFilter('pink')">Pink Glow</button>
+<button onclick="setFilter('cool')">Cool Blue</button>
+<button onclick="setFilter('dark')">Dark Moody</button>
+</div>
+<div class="section"><h3>3. Crop</h3>
+<button class="blue" onclick="cropImg('1:1')">Square 1:1</button>
+<button class="blue" onclick="cropImg('4:5')">Insta 4:5</button>
+<button class="blue" onclick="cropImg('9:16')">Story 9:16</button>
+<button class="blue" onclick="cropImg('16:9')">Wide 16:9</button>
+<button class="grey" onclick="cropImg('full')">Full</button>
+</div>
+<div class="section"><h3>4. Background</h3>
+<div class="bg" style="background:#ff9ecb" onclick="setBg('#ff9ecb')"></div>
+<div class="bg" style="background:#a78bfa" onclick="setBg('#a78bfa')"></div>
+<div class="bg" style="background:#60a5fa" onclick="setBg('#60a5fa')"></div>
+<div class="bg" style="background:#000" onclick="setBg('#000')"></div>
+<div class="bg" style="background:#fff" onclick="setBg('#fff')"></div>
+<div class="bg" style="background:linear-gradient(45deg,#ff3b7a,#ffb86b)" onclick="setBg('gradient')"></div>
+</div>
+<div class="section"><h3>5. Rotate / Sticker</h3>
+<button class="grey" onclick="rotateImg()">Rotate</button>
+<button class="grey" onclick="flipImg()">Flip</button>
+<button class="grey" onclick="resetAll()">Reset</button><br>
+<div class="sticker" onclick="addSticker('🧸')">🧸</div>
+<div class="sticker" onclick="addSticker('❤️')">❤️</div>
+<div class="sticker" onclick="addSticker('✨')">✨</div>
+<div class="sticker" onclick="addSticker('🌸')">🌸</div>
+<div class="sticker" onclick="addSticker('🦋')">🦋</div>
+<p style="font-size:12px">Sticker dabao, fir photo pe click karo</p>
+</div>
+<div class="section"><h3>6. HD Download</h3>
+<select id="quality"><option value="1">HD Normal</option><option value="2">Super HD</option><option value="3">Ultra HD</option></select>
+<button class="green" onclick="downloadHD()">⬇ HD Me Download</button>
+</div>
+</div>
+</div>
+<script>
+let canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+let img=new Image(),currentFilter='none',rotation=0,flip=false,stickers=[],bgColor='',selectedSticker='🧸',isLoaded=false,cropRatio='full';
+document.getElementById('upload').onchange=function(e){
+let r=new FileReader();r.onload=function(ev){img.onload=function(){isLoaded=true;document.getElementById('controls').style.display='block';canvas.style.display='block';setCanvasSize();draw();};img.src=ev.target.result;};r.readAsDataURL(e.target.files[0]);}
+function setCanvasSize(){let w=img.width>800?800:img.width;let h=img.height*(w/img.width);if(cropRatio=='1:1')h=w;if(cropRatio=='4:5')h=w*5/4;if(cropRatio=='9:16')h=w*16/9;if(cropRatio=='16:9')h=w*9/16;canvas.width=w;canvas.height=h;}
+function getFilter(){let b=document.getElementById('bright').value,c=document.getElementById('contrast').value,s=document.getElementById('saturate').value,w=document.getElementById('warm').value,bl=document.getElementById('blur').value;let base=`brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${w}%) blur(${bl}px)`;if(currentFilter=='bw')base+=` grayscale(100%)`;if(currentFilter=='vintage')base+=` sepia(30%)`;if(currentFilter=='pink')base+=` hue-rotate(300deg) saturate(150%)`;if(currentFilter=='cool')base+=` hue-rotate(180deg)`;if(currentFilter=='dark')base+=` brightness(70%) contrast(130%)`;return base;}
+function draw(){if(!isLoaded)return;ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);if(bgColor){if(bgColor=='gradient'){let g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'#ff3b7a');g.addColorStop(1,'#ffb86b');ctx.fillStyle=g;}else ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);}ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);if(flip)ctx.scale(-1,1);ctx.filter=getFilter();let dw=canvas.width,dh=canvas.height,iw=img.width,ih=img.height,scale=Math.max(dw/iw,dh/ih),nw=iw*scale,nh=ih*scale;ctx.drawImage(img,-nw/2,-nh/2,nw,nh);ctx.restore();ctx.font='60px Arial';stickers.forEach(st=>ctx.fillText(st.emoji,st.x,st.y));}
+['bright','contrast','saturate','warm','blur'].forEach(id=>document.getElementById(id).oninput=draw);
+function setFilter(f){currentFilter=f;draw();}
+function cropImg(r){cropRatio=r;setCanvasSize();draw();}
+function setBg(c){bgColor=c;draw();}
+function rotateImg(){rotation=(rotation+90)%360;draw();}
+function flipImg(){flip=!flip;draw();}
+function addSticker(e){selectedSticker=e;alert(e+' select! Ab photo pe click karo');}
+canvas.onclick=function(e){if(!isLoaded)return;let rect=canvas.getBoundingClientRect();let x=(e.clientX-rect.left)*(canvas.width/rect.width);let y=(e.clientY-rect.top)*(canvas.height/rect.height);stickers.push({emoji:selectedSticker,x:x,y:y});draw();}
+function resetAll(){currentFilter='none';rotation=0;flip=false;stickers=[];bgColor='';cropRatio='full';['bright','contrast','saturate'].forEach(id=>document.getElementById(id).value=100);document.getElementById('warm').value=0;document.getElementById('blur').value=0;setCanvasSize();draw();}
+function downloadHD(){let q=parseInt(document.getElementById('quality').value);let tmp=document.createElement('canvas');let scale=q*(img.width/canvas.width);tmp.width=canvas.width*scale;tmp.height=canvas.height*scale;let tctx=tmp.getContext('2d');tctx.drawImage(canvas,0,0,tmp.width,tmp.height);let a=document.createElement('a');a.download='editmypic-HD.png';a.href=tmp.toDataURL('image/png',1.0);a.click();alert('HD Download Ho Gayi!');}
+</script>
+</body>
+</html
