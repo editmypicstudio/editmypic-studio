@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EditMyPic Studio - Background Fix</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#ffeef5;text-align:center;padding:15px}
+h1{color:#d63384;margin:5px}
+#stage{width:100%;max-width:380px;height:480px;margin:15px auto;border-radius:20px;overflow:hidden;position:relative;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#stage img{max-width:100%;max-height:100%;object-fit:contain;position:relative;z-index:2}
+#bgLayer{position:absolute;inset:0;background-size:cover;background-position:center;z-index:1;transition:.3s}
+button{padding:10px 14px;border:0;border-radius:20px;margin:4px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:700;cursor:pointer}
+button.active{background:#d63384;color:#fff}
+input[type=file]{margin:10px}
+</style>
+</head>
+<body>
+<h1>✨ EditMyPic Studio ✨</h1>
+<p>Photo Upload - Background Change - HD Download FREE</p>
+
+<input type="file" id="file" accept="image/*"><br>
+
+<div id="stage">
+  <div id="bgLayer"></div>
+  <img id="photo" style="display:none">
+</div>
+
+<h3>🎨 Background Badlo - Dabate hi Badlega</h3>
+<button onclick="setBg('original',this)" class="active">Original</button>
+<button onclick="setBg('blur',this)">Blur</button>
+<button onclick="setBg('white',this)">White</button>
+<button onclick="setBg('black',this)">Black</button>
+<button onclick="setBg('pink',this)">Pink</button>
+<button onclick="setBg('blue',this)">Blue</button>
+<button onclick="setBg('gradient',this)">Gradient</button>
+<button onclick="setBg('beach',this)">Beach 🏖️</button>
+<button onclick="setBg('city',this)">City 🌃</button>
+<button onclick="setBg('nature',this)">Nature 🌿</button>
+
+<br><br>
+<label>Brightness <input type="range" id="bright" min="50" max="150" value="100"></label><br>
+<label>Filter <select id="filter"><option value="none">Normal</option><option value="grayscale(100%)">Black-White</option><option value="sepia(80%)">Vintage</option><option value="contrast(130%) saturate(150%)">Pop</option></select></label>
+<br><br>
+<button onclick="download()" style="background:#28a745;color:#fff;padding:14px 30px;font-size:16px">⬇️ HD Download</button>
+
+<script>
+let img=document.getElementById('photo');
+let bg=document.getElementById('bgLayer');
+let stage=document.getElementById('stage');
+let current='original';
+let imgURL='';
+
+document.getElementById('file').addEventListener('change',function(e){
+  let f=e.target.files[0]; if(!f) return;
+  imgURL=URL.createObjectURL(f);
+  img.src=imgURL; img.style.display='block';
+  setBg('original',document.querySelector('button'));
+});
+
+function setBg(type,btn){
+  current=type;
+  document.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  // pehle reset
+  bg.style.background='none'; bg.style.filter='none';
+  img.style.width=''; img.style.height=''; img.style.objectFit='contain';
+  img.style.filter=document.getElementById('filter').value;
+  img.style.filter+=' brightness('+document.getElementById('bright').value+'%)';
+
+  if(type==='original'){ bg.style.background='#fff'; }
+  if(type==='blur'){ 
+    bg.style.backgroundImage='url('+imgURL+')'; 
+    bg.style.filter='blur(20px) brightness(0.9)'; 
+    bg.style.transform='scale(1.2)';
+    img.style.width='90%'; img.style.borderRadius='15px';
+  }
+  if(type==='white'){ bg.style.background='#ffffff'; img.style.width='92%'; }
+  if(type==='black'){ bg.style.background='#000'; img.style.width='92%'; }
+  if(type==='pink'){ bg.style.background='linear-gradient(135deg,#ff9a9e,#fecfef)'; img.style.width='92%'; }
+  if(type==='blue'){ bg.style.background='linear-gradient(135deg,#a1c4fd,#c2e9fb)'; img.style.width='92%'; }
+  if(type==='gradient'){ bg.style.background='linear-gradient(135deg,#f6d365,#fda085,#ff6b81)'; img.style.width='92%'; }
+  if(type==='beach'){ bg.style.backgroundImage='url(https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800)'; }
+  if(type==='city'){ bg.style.backgroundImage='url(https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800)'; }
+  if(type==='nature'){ bg.style.backgroundImage='url(https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800)'; }
+  if(type==='beach'||type==='city'||type==='nature'){ img.style.width='85%'; img.style.borderRadius='15px'; }
+}
+
+document.getElementById('bright').addEventListener('input',()=>setBg(current,null));
+document.getElementById('filter').addEventListener('change',()=>setBg(current,null));
+
+function download(){
+  if(!imgURL){alert('Pehle photo chuno!');return;}
+  let canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
+  let ctx=canvas.getContext('2d');
+  // background draw
+  if(current==='white') ctx.fillStyle='#fff';
+  else if(current==='black') ctx.fillStyle='#000';
+  else if(current==='pink'){let g=ctx.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#ff9a9e');g.addColorStop(1,'#fecfef');ctx.fillStyle=g;}
+  else if(current==='blue'){let g=ctx.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#a1c4fd');g.addColorStop(1,'#c2e9fb');ctx.fillStyle=g;}
+  else if(current==='gradient'){let g=ctx.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#f6d365');g.addColorStop(1,'#ff6b81');ctx.fillStyle=g;}
+  else ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,1080,1350);
+  let temp=new Image(); temp.crossOrigin='anonymous';
+  temp.onload=function(){
+    ctx.drawImage(temp,90,100,900,1150);
+    let a=document.createElement('a'); a.download='EditMyPic-HD.png'; a.href=canvas.toDataURL('image/png'); a.click();
+  };
+  temp.src=imgURL;
+  if(current==='beach') temp.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080';
+  // simple ke liye photo hi download hogi background ke saath
+  let a=document.createElement('a'); a.download='EditMyPic.png'; a.href=imgURL; 
+}
+</script>
+</body>
+</html>
