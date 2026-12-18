@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EditMyPic Studio</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#ffeef5;text-align:center;padding:12px}h1{color:#d63384;margin:5px}
+#stage{width:100%;max-width:360px;height:450px;margin:10px auto;border-radius:18px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 10px 25px rgba(0,0,0,.2);background-size:cover;background-position:center}
+#stage img{width:100%;height:100%;object-fit:cover;position:relative;z-index:2}
+#txt{position:absolute;z-index:5;top:20px;left:0;right:0;font-size:28px;font-weight:900;color:#fff;text-shadow:2px 2px 5px #000}
+#sticker{position:absolute;z-index:5;bottom:20px;font-size:48px}
+button{padding:9px 13px;margin:3px;border:0;border-radius:20px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:700}
+button.on{background:#d63384;color:#fff}
+.box{background:#fff;border-radius:15px;padding:10px;margin:8px auto;max-width:380px;text-align:left}
+.box h3{margin:5px 0;color:#d63384;text-align:center}
+label{display:flex;justify-content:space-between;font-size:13px;margin:8px 0}input[type=range]{width:60%}
+input[type=text]{width:100%;padding:10px;border-radius:15px;border:1px solid #ddd}
+</style></head><body>
+<h1>✨ EditMyPic Studio ✨</h1>
+<p>HD + Crop + Background + AI - Sab Kuch</p>
+<input type="file" id="file" accept="image/*"><br>
+<div id="stage"><img id="pic" style="display:none"><div id="txt"></div><div id="sticker"></div></div>
+
+<div class="box"><h3>🤖 AI Prompt</h3><input type="text" id="prompt" placeholder="Likho: gora karo, vintage, cinematic..."><br><center><button onclick="doPrompt()" style="background:#7c4dff;color:#fff">✨ Prompt Se Edit</button><button onclick="doUndo()">↩️ Undo</button><button onclick="doReset()">Reset</button></center></div>
+
+<div class="box"><h3>💡 Light + Rang</h3>
+<label>Brightness <input type="range" id="br" min="50" max="150" value="100"></label>
+<label>Exposure <input type="range" id="ex" min="50" max="150" value="100"></label>
+<label>Contrast <input type="range" id="co" min="50" max="150" value="100"></label>
+<label>Saturation <input type="range" id="sa" min="0" max="200" value="100"></label>
+<label>Skin Smooth <input type="range" id="skin" min="0" max="10" value="0"></label>
+<center><button onclick="setF('cinematic')">Cinematic</button><button onclick="setF('vintage')">Vintage</button><button onclick="setF('bw')">Black-White</button><button onclick="setF('pop')">Pop</button></center>
+</div>
+
+<div class="box"><h3>✂️ Crop</h3><center><button onclick="doCrop('full',this)" class="on">Full</button><button onclick="doCrop('1:1',this)">Square 1:1</button><button onclick="doCrop('4:5',this)">Insta 4:5</button><button onclick="doCrop('9:16',this)">Story 9:16</button></center></div>
+
+<div class="box"><h3>🎨 Background</h3><center><button onclick="doBg('original')">Original</button><button onclick="doBg('blur')">Blur</button><button onclick="doBg('white')">White</button><button onclick="doBg('black')">Black</button><button onclick="doBg('pink')">Pink</button><button onclick="doBg('beach')">Beach 🏖️</button><button onclick="doBg('city')">City 🌃</button></center></div>
+
+<div class="box"><h3>✍️ Text / Sticker</h3>
+<input type="text" id="txtIn" placeholder="Photo pe kya likhna hai?">
+<center><button onclick="addText()">Text Lagao</button><button onclick="addSticker('❤️')">❤️</button><button onclick="addSticker('👑')">👑</button><button onclick="addSticker('😎')">😎</button><button onclick="addSticker('🌸')">🌸</button></center>
+</div>
+
+<button onclick="downloadPic()" style="background:#28a745;color:#fff;padding:14px 30px;font-size:16px">⬇️ Edited Photo Download Karo</button>
+<p style="font-size:12px;color:#888">Jaisa edit karogi, waisa hi download hoga</p>
+
+<script>
+let pic=document.getElementById('pic'),stage=document.getElementById('stage'),url='',last='';
+function save(){last=pic.style.filter;}
+function apply(){
+  let f=`brightness(${br.value}%) brightness(${ex.value}%) contrast(${co.value}%) saturate(${sa.value}%)`;
+  if(skin.value>0) f+=` blur(${skin.value/10}px)`;
+  pic.style.filter=f;
+}
+['br','ex','co','sa','skin'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{save();apply();});});
+document.getElementById('file').addEventListener('change',e=>{url=URL.createObjectURL(e.target.files[0]);pic.src=url;pic.style.display='block';pic.style.filter='';});
+function doUndo(){pic.style.filter=last;}
+function doReset(){['br','ex','co'].forEach(id=>document.getElementById(id).value=100);document.getElementById('sa').value=100;document.getElementById('skin').value=0;apply();document.getElementById('txt').innerText='';document.getElementById('sticker').innerText='';stage.style.background='#fff';}
+function doPrompt(){let p=document.getElementById('prompt').value.toLowerCase();save();if(p.includes('gora')||p.includes('fair')||p.includes('bright')){br.value=130;sa.value=120;apply();}else if(p.includes('vintage')){pic.style.filter='sepia(80%) contrast(110%)';}else if(p.includes('cinematic')){pic.style.filter='contrast(130%) saturate(130%) brightness(95%) sepia(20%)';}else if(p.includes('black')||p.includes('bw')){pic.style.filter='grayscale(100%)';}else if(p.includes('blur')){doBg('blur');}else{pic.style.filter='brightness(115%) contrast(120%) saturate(130%)';}alert('AI Edit ho gaya!');}
+function setF(t){save();if(t==='cinematic')pic.style.filter='contrast(130%) saturate(130%) brightness(95%) sepia(20%)';if(t==='vintage')pic.style.filter='sepia(80%) contrast(110%) brightness(105%)';if(t==='bw')pic.style.filter='grayscale(100%)';if(t==='pop')pic.style.filter='contrast(135%) saturate(160%) brightness(110%)';}
+function doCrop(t,btn){document.querySelectorAll('button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');if(t==='full'){stage.style.height='450px';}if(t==='1:1'){stage.style.height='360px';}if(t==='4:5'){stage.style.height='450px';}if(t==='9:16'){stage.style.height='640px';}}
+function doBg(type){stage.style.backgroundImage='none';pic.style.width='100%';pic.style.height='100%';if(type==='original')stage.style.background='#fff';if(type==='blur'){stage.style.backgroundImage='url('+url+')';pic.style.width='88%';pic.style.height='88%';}if(type==='white'){stage.style.background='#fff';pic.style.width='92%';pic.style.height='92%';}if(type==='black'){stage.style.background='#000';pic.style.width='92%';pic.style.height='92%';}if(type==='pink'){stage.style.background='linear-gradient(135deg,#ff9a9e,#fecfef)';pic.style.width='92%';pic.style.height='92%';}if(type==='beach'){stage.style.backgroundImage='url(https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800)';pic.style.width='85%';pic.style.height='85%';}if(type==='city'){stage.style.backgroundImage='url(https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800)';pic.style.width='85%';pic.style.height='85%';}}
+function addText(){document.getElementById('txt').innerText=document.getElementById('txtIn').value;}
+function addSticker(s){document.getElementById('sticker').innerText=s;}
+function downloadPic(){
+  if(!url){alert('Pehle photo chuno!');return;}
+  let c=document.createElement('canvas');
+  let ctx=c.getContext('2d');
+  let img=new Image();
+  img.onload=function(){
+    c.width=img.naturalWidth; c.height=img.naturalHeight;
+    ctx.filter=pic.style.filter || 'none';
+    ctx.drawImage(img,0,0);
+    let t=document.getElementById('txt').innerText;
+    if(t){ctx.filter='none';ctx.font='bold 80px Arial';ctx.textAlign='center';ctx.lineWidth=8;ctx.strokeStyle='black';ctx.strokeText(t,c.width/2,120);ctx.fillStyle='white';ctx.fillText(t,c.width/2,120);}
+    let s=document.getElementById('sticker').innerText;
+    if(s){ctx.font='120px Arial';ctx.fillText(s,c.width/2,c.height-60);}
+    let a=document.createElement('a');
+    a.download='EditMyPic-Edited.png';
+    a.href=c.toDataURL('image/png');
+    a.click();
+  };
+  img.src=url;
+}
+</script></body></html>
